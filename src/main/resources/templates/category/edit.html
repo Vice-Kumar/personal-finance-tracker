@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>Edit Category | Personal Finance Tracker</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+            background: linear-gradient(
+                135deg,
+                #0f172a,
+                #1e293b
+            );
+        }
+
+        .card {
+            background: white;
+            width: 420px;
+            max-width: 100%;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .brand {
+            text-align: center;
+            color: #2563eb;
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #1e293b;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 28px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #334155;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+            background: white;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .error {
+            color: #dc2626;
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        .error-summary {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #b91c1c;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 13px;
+        }
+
+        .save-btn {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 8px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: background 0.2s ease;
+        }
+
+        .save-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #64748b;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .back-link:hover {
+            color: #2563eb;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="card">
+
+        <div class="brand">
+            PERSONAL FINANCE TRACKER
+        </div>
+
+        <h2>Edit Category</h2>
+
+        <p class="subtitle">
+            Update your category details
+        </p>
+
+        <form
+            th:action="@{/categories/{id}/edit(id=${categoryId})}"
+            th:object="${categoryRequest}"
+            method="post">
+
+            <!-- CSRF protection -->
+            <input
+                type="hidden"
+                th:name="${_csrf.parameterName}"
+                th:value="${_csrf.token}" />
+
+            <!-- General validation errors -->
+            <div
+                class="error-summary"
+                th:if="${#fields.hasGlobalErrors()}">
+
+                <p
+                    th:each="error : ${#fields.globalErrors()}"
+                    th:text="${error}">
+                </p>
+
+            </div>
+
+            <!-- Category Name -->
+            <div class="form-group">
+
+                <label for="name">
+                    Category Name
+                </label>
+
+                <input
+                    type="text"
+                    id="name"
+                    th:field="*{name}"
+                    placeholder="Enter category name"
+                    maxlength="100"
+                    required />
+
+                <div
+                    class="error"
+                    th:if="${#fields.hasErrors('name')}"
+                    th:errors="*{name}">
+                </div>
+
+            </div>
+
+            <!-- Category Type -->
+            <div class="form-group">
+
+                <label for="type">
+                    Category Type
+                </label>
+
+                <select
+                    id="type"
+                    th:field="*{type}"
+                    required>
+
+                    <option value="">
+                        Select category type
+                    </option>
+
+                    <option value="INCOME">
+                        Income
+                    </option>
+
+                    <option value="EXPENSE">
+                        Expense
+                    </option>
+
+                </select>
+
+                <div
+                    class="error"
+                    th:if="${#fields.hasErrors('type')}"
+                    th:errors="*{type}">
+                </div>
+
+            </div>
+
+            <!-- Save Button -->
+            <button
+                type="submit"
+                class="save-btn">
+
+                Save Changes
+
+            </button>
+
+        </form>
+
+        <a
+            th:href="@{/categories}"
+            class="back-link">
+
+            ← Back to Categories
+
+        </a>
+
+    </div>
+
+</body>
+</html>

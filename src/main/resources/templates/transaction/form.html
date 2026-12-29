@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Add Transaction | Personal Finance Tracker</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { margin: 0; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 24px 12px; background: linear-gradient(135deg, #0f172a, #1e293b); }
+        .card { width: 480px; max-width: 100%; padding: 36px; border-radius: 16px; background: white; box-shadow: 0 10px 30px rgba(0,0,0,.2); }
+        h1 { margin: 0 0 8px; color: #1e293b; font-size: 26px; }
+        .intro { margin: 0 0 24px; color: #64748b; }
+        label { display: block; margin: 18px 0 7px; color: #334155; font-weight: 600; }
+        input, select, textarea { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; color: #0f172a; background: white; font-size: 15px; }
+        textarea { min-height: 90px; resize: vertical; }
+        input:focus, select:focus, textarea:focus { outline: 2px solid #bfdbfe; border-color: #2563eb; }
+        .error { margin-top: 6px; color: #dc2626; font-size: 13px; }
+        .global-errors { padding: 10px 12px; border-radius: 8px; background: #fef2f2; }
+        .submit { width: 100%; margin-top: 24px; padding: 12px; border: 0; border-radius: 8px; color: white; background: #2563eb; font-size: 15px; font-weight: 700; cursor: pointer; }
+        .submit:hover { background: #1d4ed8; }
+        .back { display: block; margin-top: 18px; color: #2563eb; text-align: center; text-decoration: none; font-weight: 600; }
+        .back:hover { text-decoration: underline; }
+        @media (max-width: 480px) { .card { padding: 26px 20px; } }
+    </style>
+</head>
+<body>
+<main class="card">
+    <h1>Add Transaction</h1>
+    <p class="intro">Record money coming in or going out.</p>
+
+    <form th:action="@{/transactions}" th:object="${transactionRequest}" method="post">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+        <div class="error global-errors" th:if="${#fields.hasGlobalErrors()}"
+             th:each="error : ${#fields.globalErrors()}" th:text="${error}"></div>
+
+        <label for="type">Transaction type</label>
+        <select id="type" th:field="*{type}" required>
+            <option value="">Select income or expense</option>
+            <option th:each="type : ${types}" th:value="${type}"
+                    th:text="${type.name() == 'INCOME' ? 'Income' : 'Expense'}">Expense</option>
+        </select>
+        <div class="error" th:if="${#fields.hasErrors('type')}" th:errors="*{type}"></div>
+
+        <label for="amount">Amount (₹)</label>
+        <input id="amount" type="number" th:field="*{amount}" min="0.01" step="0.01" placeholder="0.00" required>
+        <div class="error" th:if="${#fields.hasErrors('amount')}" th:errors="*{amount}"></div>
+
+        <label for="date">Date</label>
+        <input id="date" type="date" th:field="*{date}" required>
+        <div class="error" th:if="${#fields.hasErrors('date')}" th:errors="*{date}"></div>
+
+        <label for="categoryId">Category</label>
+        <select id="categoryId" th:field="*{categoryId}" required>
+            <option value="">Select a category</option>
+            <option th:each="category : ${categories}" th:value="${category.id}"
+                    th:text="${category.name + ' (' + category.type + ')'}">Food (EXPENSE)</option>
+        </select>
+        <div class="error" th:if="${#fields.hasErrors('categoryId')}" th:errors="*{categoryId}"></div>
+
+        <label for="description">Description <span style="color:#64748b;font-weight:400">(optional)</span></label>
+        <textarea id="description" th:field="*{description}" maxlength="500" placeholder="Add a note about this transaction"></textarea>
+        <div class="error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>
+
+        <button class="submit" type="submit">Save Transaction</button>
+    </form>
+    <a class="back" th:href="@{/transactions}">Back to transactions</a>
+</main>
+</body>
+</html>
